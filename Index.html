@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Office Attendance</title>
+<style>body{margin:0;font-family:Arial;background:#f4f5f7}.wrap{max-width:460px;margin:auto;padding:22px}.card{background:white;border-radius:20px;padding:24px;box-shadow:0 10px 30px #0001}h1{margin:0 0 5px}label{display:block;font-weight:bold;margin:18px 0 7px}select,button{width:100%;padding:14px;border-radius:12px;font-size:16px}select{border:1px solid #ccc;background:white}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.action{border:1px solid #ccc;background:white;font-weight:bold}.selected{background:#111;color:white!important}.status{padding:12px;background:#f1f2f4;border-radius:12px;margin:16px 0}.ok{background:#e9f8ed;color:#176b2d}.bad{background:#fff0f0;color:#a11}video{width:100%;border-radius:15px;background:#111;display:none}.capture,.submit{margin-top:12px;background:#111;color:white;border:0;font-weight:bold}.submit:disabled{opacity:.4}</style></head>
+<body><div class="wrap"><div class="card"><h1>OFFICE ATTENDANCE</h1><p>Uniment Solutions</p>
+<label>Employee</label><select id="emp"><option value="">Select your name</option></select>
+<label>Attendance Type</label><div class="actions"><button class="action" id="login">LOGIN</button><button class="action" id="logout">LOGOUT</button></div>
+<div id="status" class="status">Select your name and attendance type.</div>
+<video id="video" autoplay playsinline muted></video><button class="capture" id="open">OPEN LIVE CAMERA</button><button class="capture" id="take" style="display:none">TAKE PHOTO</button><button class="submit" id="send" disabled>SUBMIT ATTENDANCE</button>
+<p style="font-size:13px;color:#666">Fresh camera capture only; no gallery/file-upload control. GPS must be inside the office area.</p>
+<form id="form" method="POST" target="resultFrame" style="display:none"><input name="employee" id="femp"><input name="action" id="fact"><input name="lat" id="flat"><input name="lng" id="flng"><input name="photo" id="fphoto"></form><iframe name="resultFrame" style="display:none"></iframe>
+</div></div>
+<script>
+const names=['ADITYA','PREM','JASDEEP','NEHA','NISHI','MANSI','NEHAL','PARAS','ADITYA VERMA','NEHA SONI','KASHISH','ROSHMITA','YASHIKA','RHYTHUM','TANVI','ISHITA','KULDEEP','KHUSHI'], OFFICE_URL='PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
+const emp=document.getElementById('emp'),video=document.getElementById('video'),status=document.getElementById('status'),send=document.getElementById('send'),login=document.getElementById('login'),logout=document.getElementById('logout'),open=document.getElementById('open'),take=document.getElementById('take'),form=document.getElementById('form');
+let action='',stream=null,photo='',coords=null;
+names.forEach(n=>{let o=document.createElement('option');o.value=n;o.textContent=n;emp.appendChild(o)});
+function st(t,c=''){status.textContent=t;status.className='status '+c}
+function choose(a){action=a;login.classList.toggle('selected',a==='LOGIN');logout.classList.toggle('selected',a==='LOGOUT');send.disabled=!(emp.value&&action&&photo&&coords)}
+login.onclick=()=>choose('LOGIN'); logout.onclick=()=>choose('LOGOUT');
+open.onclick=async()=>{if(!emp.value||!action)return st('Select your name and LOGIN/LOGOUT.','bad');try{
+ st('Checking GPS...');
+ coords=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude}),()=>rej(new Error('Allow location access.')),{enableHighAccuracy:true,timeout:15000,maximumAge:0}));
+ st('Opening live camera...');
+ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
+ video.srcObject=stream;video.style.display='block';open.style.display='none';take.style.display='block';st('Camera ready. Take a fresh photo.');
+}catch(e){coords=null;st(e.message||'Camera/GPS permission failed.','bad')}};
+take.onclick=()=>{let c=document.createElement('canvas');c.width=video.videoWidth;c.height=video.videoHeight;c.getContext('2d').drawImage(video,0,0);photo=c.toDataURL('image/jpeg',.65);stream.getTracks().forEach(t=>t.stop());stream=null;video.style.display='none';take.style.display='none';open.style.display='block';open.textContent='RETAKE LIVE PHOTO';choose(action);st('Photo captured. Submit attendance.','ok')};
+send.onclick=()=>{send.disabled=true;st('Submitting...');document.getElementById('femp').value=emp.value;document.getElementById('fact').value=action;document.getElementById('flat').value=coords.lat;document.getElementById('flng').value=coords.lng;document.getElementById('fphoto').value=photo;form.action=OFFICE_URL;form.submit();setTimeout(()=>st('Submitted. Please wait for confirmation.','ok'),1500)};
+</script></body></html>
