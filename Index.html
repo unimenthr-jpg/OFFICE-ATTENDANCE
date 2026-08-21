@@ -9,7 +9,7 @@
 <form id="form" method="POST" target="resultFrame" style="display:none"><input name="employee" id="femp"><input name="action" id="fact"><input name="lat" id="flat"><input name="lng" id="flng"><input name="photo" id="fphoto"></form><iframe name="resultFrame" style="display:none"></iframe>
 </div></div>
 <script>
-const names=['ADITYA','PREM','JASDEEP','NEHA','NISHI','MANSI','NEHAL','PARAS','ADITYA VERMA','NEHA SONI','KASHISH','ROSHMITA','YASHIKA','RHYTHUM','TANVI','ISHITA','KULDEEP','KHUSHI'], OFFICE_URL='PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
+const names=['ADITYA','PREM','JASDEEP','NEHA','NISHI','MANSI','NEHAL','PARAS','ADITYA VERMA','NEHA SONI','KASHISH','ROSHMITA','YASHIKA','RHYTHUM','TANVI','ISHITA','KULDEEP','KHUSHI'], OFFICE_URL='https://script.google.com/macros/s/AKfycbyqIMDVzRxTsC-pnb6LQxOfY-Mz2YaQJdDbB9BRvMdrbtVrMrJOA_stsDawdWXp7sffag/exec';
 const emp=document.getElementById('emp'),video=document.getElementById('video'),status=document.getElementById('status'),send=document.getElementById('send'),login=document.getElementById('login'),logout=document.getElementById('logout'),open=document.getElementById('open'),take=document.getElementById('take'),form=document.getElementById('form');
 let action='',stream=null,photo='',coords=null;
 names.forEach(n=>{let o=document.createElement('option');o.value=n;o.textContent=n;emp.appendChild(o)});
